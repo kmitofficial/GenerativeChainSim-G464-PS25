@@ -1,27 +1,50 @@
 const Order = require("../models/Order");
 
 // Compute sustainability KPIs (CO₂, efficiency)
-exports.getSustainabilityReport = async (req, res) => {
+// controllers/sustainabilityController.js
+
+exports.getSustainabilityMetrics = async (req, res) => {
   try {
-    const orders = await Order.find({ userId: req.user._id });
+    // Mock data for now — to be replaced with DB or ML model output later
+    const modes = ["Standard Class", "Second Class", "First Class", "Same Day"];
+    const cities = ["New York", "Chicago", "Houston", "Los Angeles", "Seattle"];
+    const suppliers = ["FedEx", "UPS", "DHL", "Amazon Logistics"];
 
-    if (!orders.length)
-      return res.status(200).json({ message: "No sustainability data yet", co2: 0 });
+    const summary = {
+      totalCO2: Math.round(Math.random() * 5000 + 2000),
+      avgCO2PerOrder: (Math.random() * 15 + 5).toFixed(1),
+      reductionRate: (Math.random() * 10 + 5).toFixed(1), // 5–15%
+      bestMode: modes[Math.floor(Math.random() * modes.length)],
+    };
 
-    let totalCO2 = 0;
-    orders.forEach(o => {
-      const rec = o.predictions.find(p => p.mode === o.recommended_mode);
-      if (rec) totalCO2 += rec.co2;
-    });
+    const modeLeaderboard = modes.map((m) => ({
+      mode: m,
+      avgCO2: (Math.random() * 5 + 1).toFixed(2),
+      efficiencyScore: (Math.random() * 100).toFixed(1),
+      totalOrders: Math.floor(Math.random() * 200 + 50),
+    }));
 
-    const avgCO2 = (totalCO2 / orders.length).toFixed(2);
+    const cityCO2 = cities.map((c) => ({
+      city: c,
+      avgCO2: (Math.random() * 5 + 1).toFixed(2),
+      avgProfit: Math.round(Math.random() * 100 + 20),
+    }));
 
-    res.json({
-      totalCO2,
-      avgCO2,
-      summary: `Average CO₂ emissions per order: ${avgCO2} kg`,
+    const supplierImpact = suppliers.map((s) => ({
+      supplier: s,
+      avgCO2: (Math.random() * 4 + 0.5).toFixed(2),
+      reliability: (Math.random() * 10 + 85).toFixed(1), // %
+      efficiencyScore: (Math.random() * 100).toFixed(1),
+    }));
+
+    return res.status(200).json({
+      summary,
+      modeLeaderboard,
+      cityCO2,
+      supplierImpact,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Error fetching sustainability data:", error);
+    res.status(500).json({ message: "Error fetching sustainability data" });
   }
 };

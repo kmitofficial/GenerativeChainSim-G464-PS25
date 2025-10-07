@@ -1,10 +1,10 @@
 const express = require("express");
-const { getSustainabilityReport } = require("../controllers/sustainController");
+const { getSustainabilityMetrics } = require("../controllers/sustainController");
 const { protect, authorizeRoles } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
 // Sustainability Officers only
-router.get("/", protect, authorizeRoles("sustainability"), getSustainabilityReport);
+router.get("/", protect, authorizeRoles("sustainability","executive"), getSustainabilityMetrics);
 
 module.exports = router;
