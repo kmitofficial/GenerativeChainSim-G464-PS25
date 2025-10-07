@@ -1,16 +1,13 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Navigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 
-const ProtectedRoute = ({ role, children }) => {
-  const user = JSON.parse(localStorage.getItem("user"));
+export default function ProtectedRoute({ children, allowedRoles }) {
+  const { user } = useContext(AuthContext);
 
-  if (!user) {
-    return <Navigate to="/login" />;
-  }
-  if (role && user.role !== role) {
-    return <h1 className="text-red-500 text-xl">❌ Unauthorized</h1>;
-  }
+  if (!user) return <Navigate to="/login" replace />;
+  if (allowedRoles && !allowedRoles.includes(user.role))
+    return <Navigate to="/unauthorized" replace />;
+
   return children;
-};
-
-export default ProtectedRoute;
+}
