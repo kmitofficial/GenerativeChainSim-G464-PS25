@@ -141,5 +141,5 @@ function Testimonial({ quote, name }) {
       <p className="text-gray-700">“{quote}”</p>
       <div className="mt-4 text-xs text-gray-500">— {name}</div>
     </blockquote>
-  );
+  )
 }
